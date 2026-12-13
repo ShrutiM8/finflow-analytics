@@ -1,5 +1,5 @@
-import React, { useContext, useMemo, useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { useContext, useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { AppContext } from './AppContext';
 
 const CATEGORY_COLORS = {
@@ -18,7 +18,7 @@ const CATEGORY_COLORS = {
 };
 
 function Transactions({ role }) {
-  const { transactions, updateTransaction, deleteTransaction } = useContext(AppContext);
+  const { transactions, addTransaction, updateTransaction, deleteTransaction } = useContext(AppContext);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
@@ -63,6 +63,15 @@ function Transactions({ role }) {
     return cleanedValue;
   };
 
+  const formatTransactionDate = (value) => {
+    const [year, month, day] = String(value).split('-');
+    if (!year || !month || !day) return value;
+
+    const monthName = new Date(Number(year), Number(month) - 1, 1)
+      .toLocaleString('en', { month: 'short' });
+    return `${day} ${monthName} ${year}`;
+  };
+
   const categories = [...new Set(transactions.map((transaction) => transaction.category))]
     .sort((left, right) => left.localeCompare(right));
   const filteredTransactions = useMemo(() => {
@@ -95,6 +104,19 @@ function Transactions({ role }) {
     });
   };
 
+  const openAddForm = () => {
+    const today = new Date();
+    const localDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    setEditingTransaction({ id: null });
+    setEditForm({
+      description: '',
+      category: categories.find((category) => category !== 'Income') || categories[0] || 'Other',
+      amount: '',
+      type: 'expense',
+      date: localDate,
+    });
+  };
+
   const saveTransaction = (event) => {
     event.preventDefault();
     if (!editingTransaction || !editForm.description.trim() || !editForm.category.trim()) return;
@@ -103,69 +125,66 @@ function Transactions({ role }) {
     const normalizedDate = normalizeDateInput(editForm.date);
     if (!Number.isFinite(amount) || amount < 0 || !normalizedDate) return;
 
-    updateTransaction(editingTransaction.id, {
+    const transactionUpdates = {
       description: editForm.description.trim(),
       category: editForm.category.trim(),
       amount,
       type: editForm.type,
       date: normalizedDate,
-    });
+    };
+    if (editingTransaction.id === null) {
+      addTransaction(transactionUpdates);
+    } else {
+      updateTransaction(editingTransaction.id, transactionUpdates);
+    }
     setEditingTransaction(null);
   };
 
   return (
     <div className="transactions-table-wrapper tx-page">
-      <div className="transactions-card">
-        <div className="transactions-header">
-          <h3>Transactions</h3>
-        </div>
-
-        <div className="filter-bar">
+      <div className="filter-bar transactions-toolbar">
           <input
             type="search"
             className="transaction-search"
-            placeholder="Search transactions..."
+            placeholder="Search..."
             aria-label="Search transactions"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
           />
           <select
             className="transaction-filter"
-            aria-label="Filter by category"
-            value={selectedCategory}
-            onChange={(event) => setSelectedCategory(event.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>{category}</option>
-            ))}
-          </select>
-          <select
-            className="transaction-filter"
             aria-label="Filter by type"
             value={selectedType}
             onChange={(event) => setSelectedType(event.target.value)}
           >
-            <option value="all">All types</option>
+            <option value="all">All Types</option>
             <option value="income">Income</option>
             <option value="expense">Expense</option>
           </select>
-          <button
-            type="button"
-            className="filter-clear"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('all');
-              setSelectedType('all');
-            }}
+          <select
+            className="transaction-filter"
+            aria-label="Filter by category"
+            value={selectedCategory}
+            onChange={(event) => setSelectedCategory(event.target.value)}
           >
-            Clear filters
-          </button>
-          <span className="results-count">
-            Showing {filteredTransactions.length} of {transactions.length} transactions
-          </span>
-        </div>
+            <option value="all">All Categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+          {role === 'admin' && (
+            <button type="button" className="transaction-add-button" onClick={openAddForm}>
+              <Plus size={14} aria-hidden="true" />
+              <span>Add</span>
+            </button>
+          )}
+      </div>
 
+      <p className="transactions-count">
+        {filteredTransactions.length} transaction{filteredTransactions.length === 1 ? '' : 's'}
+      </p>
+
+      <div className="transactions-card">
         <div className="transactions-table-scroll" role="region" aria-label="Transactions table" tabIndex="0">
         <table className="transactions-table">
           <thead>
@@ -184,7 +203,7 @@ function Transactions({ role }) {
 
               return (
               <tr key={transaction.id}>
-                <td className="transaction-date">{transaction.date}</td>
+                <td className="transaction-date">{formatTransactionDate(transaction.date)}</td>
                 <td className="transaction-description">{transaction.description}</td>
                 <td>
                   <span
@@ -203,7 +222,7 @@ function Transactions({ role }) {
                   </span>
                 </td>
                 <td className={`transaction-amount ${transaction.type}`}>
-                  {transaction.type === 'income' ? '+' : '-'}₹{transaction.amount}
+                  {transaction.type === 'income' ? '+' : '-'}₹{Number(transaction.amount).toLocaleString('en-IN')}
                 </td>
                 {role === 'admin' && (
                   <td className="transaction-actions">

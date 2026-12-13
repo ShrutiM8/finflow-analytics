@@ -96,6 +96,13 @@ export function AppProvider({ children }) {
 		)
 	}
 
+	const addTransaction = (transaction) => {
+		setTransactions((currentTransactions) => {
+			const nextId = Math.max(0, ...currentTransactions.map((item) => Number(item.id) || 0)) + 1
+			return [...currentTransactions, { ...transaction, id: nextId }]
+		})
+	}
+
 	const deleteTransaction = (transactionId) => {
 		setTransactions((currentTransactions) =>
 			currentTransactions.filter((transaction) => transaction.id !== transactionId)
@@ -117,6 +124,7 @@ export function AppProvider({ children }) {
 		expenses,
 		savingsRate,
 		transactions,
+		addTransaction,
 		updateTransaction,
 		deleteTransaction,
 	}

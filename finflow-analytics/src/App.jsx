@@ -4,6 +4,7 @@ import './components/component.scss'
 import Dashboad from './components/Dashboard'
 import Navbar from './components/Navbar'
 import Transactions from './components/Transactions'
+import Insights from './components/Insights'
 import { AppProvider } from './components/AppContext'
 
 function App() {
@@ -19,7 +20,11 @@ function App() {
           role={role}
           onRoleChange={setRole}
         />
-        {activeTab === 'transactions' ? <Transactions role={role} /> : <Dashboad />}
+        {activeTab === 'transactions'
+          ? <Transactions role={role} />
+          : activeTab === 'insights'
+            ? <Insights />
+            : <Dashboad />}
       </div>
     </AppProvider>
   )

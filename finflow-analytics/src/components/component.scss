@@ -155,6 +155,13 @@
   padding: 0 24px;
 }
 
+.insights {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 24px;
+}
+
 
 /* =========================
    SUMMARY CARDS
@@ -520,6 +527,16 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.transactions-toolbar {
+  min-height: 80px;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: #1e293b;
+}
+
 .transaction-search,
 .transaction-filter {
   min-height: 38px;
@@ -582,6 +599,36 @@
   white-space: nowrap;
 }
 
+.transactions-count {
+  margin: 0 2px 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.transaction-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  border-radius: 7px;
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.transaction-add-button:hover {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(52, 211, 153, 0.18);
+}
+
 .transactions-table {
   width: 100%;
   min-width: 760px;
@@ -592,6 +639,7 @@
 
 .transactions-table-scroll {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
@@ -1008,9 +1056,42 @@
   }
 }
 
+@media (min-width: 601px) and (max-width: 900px) {
+  .transactions-table {
+    min-width: 700px;
+  }
+
+  .transactions-table th,
+  .transactions-table td {
+    padding: 7px;
+    font-size: 12px;
+  }
+
+  .transactions-table th {
+    font-size: 10px;
+  }
+
+  .transactions-table .transaction-date,
+  .transactions-table .transaction-description,
+  .transactions-table .transaction-amount {
+    font-size: 12px;
+  }
+
+  .transactions-table .transaction-actions {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 600px) {
   .transactions-table-wrapper {
+    min-width: 0;
     padding: 14px 10px;
+  }
+
+  .transactions-card,
+  .transactions-table-scroll {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .transactions-header {
@@ -1070,6 +1151,12 @@
 
   .filter-bar {
     padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .transactions-toolbar {
+    min-height: 0;
+    padding: 12px;
   }
 
   .transaction-search {
@@ -1080,6 +1167,14 @@
   .transaction-filter {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  .transaction-add-button {
+    flex: 0 0 auto;
+  }
+
+  .filter-clear {
+    flex: 0 0 auto;
   }
 
   .results-count {
