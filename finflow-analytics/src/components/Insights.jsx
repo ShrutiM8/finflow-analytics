@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { AppContext } from './AppContext'
 
 function Insights() {
-  const { transactions } = useContext(AppContext)
+  const { transactions, income, expenses } = useContext(AppContext)
 
   const spendingByCategory = transactions.reduce((totals, transaction) => {
     if (transaction.type !== 'expense') return totals
@@ -20,23 +20,33 @@ function Insights() {
     null
   )
 
+  const savingsRate = income === 0
+    ? 0
+    : Math.round(((income - expenses) / income) * 100)
+
   return (
     <div className="insights" id="insights">
-      <section className="summary-grid">
-        <div className="summary-card summary-card-expenses">
-          <div className="summary-top">
-            <span className="summary-label">Top Spending Category</span>
-            <span className="summary-icon expense">−</span>
+      <div className="insights-cards">
+        <div className="insights-card">
+          <span className="insights-card-icon" aria-hidden="true">−</span>
+          <div className="insights-card-content">
+            <h2>Top Spending Category</h2>
+            <p>
+              {topSpendingCategory
+                ? `${topSpendingCategory[0]} — ₹${topSpendingCategory[1].toLocaleString('en-IN')}`
+                : 'No expenses — ₹0'}
+            </p>
           </div>
-
-          <h2>{topSpendingCategory ? topSpendingCategory[0] : 'No expenses'}</h2>
-          <p>
-            {topSpendingCategory
-              ? `₹${topSpendingCategory[1].toLocaleString('en-IN')}`
-              : '₹0'}
-          </p>
         </div>
-      </section>
+
+        <div className="insights-card insights-card-savings">
+          <span className="insights-card-icon savings" aria-hidden="true">=</span>
+          <div className="insights-card-content">
+            <h2>Savings Rate</h2>
+            <p>You're saving {savingsRate}% of your income</p>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
