@@ -24,6 +24,10 @@ function Insights() {
     ? 0
     : Math.round(((income - expenses) / income) * 100)
 
+  const topCategoryContribution = topSpendingCategory && expenses > 0
+    ? Math.round((topSpendingCategory[1] / expenses) * 100)
+    : 0
+
   return (
     <div className="insights" id="insights">
       <div className="insights-cards">
@@ -44,6 +48,18 @@ function Insights() {
           <div className="insights-card-content">
             <h2>Savings Rate</h2>
             <p>You're saving {savingsRate}% of your income</p>
+          </div>
+        </div>
+
+        <div className="insights-card">
+          <span className="insights-card-icon" aria-hidden="true">%</span>
+          <div className="insights-card-content">
+            <h2>Top Spending Category Contribution</h2>
+            <p>
+              {topSpendingCategory
+                ? `${topSpendingCategory[0]} is ${topCategoryContribution}% of your total expenses`
+                : 'No expenses'}
+            </p>
           </div>
         </div>
       </div>
